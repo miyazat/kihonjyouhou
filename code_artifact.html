@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>基本情報技術者試験対策 四択演習（全44問）</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f0ebf8; /* Googleフォーム風の淡いパープル背景 */
+      color: #202124;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* スムーズなスクロールとカスタムアニメーション */
+    html {
+      scroll-behavior: smooth;
+    }
+    .option-card {
+      transition: all 0.15s ease-in-out;
+    }
+    .option-card:active {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 antialiased">
+
+  <!-- 上部固定プログレスバー＆ステータスヘッダー -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-purple-200 shadow-sm">
+    <div class="max-w-2xl mx-auto px-4 py-2.5">
+      <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+          <span id="mode-badge" class="font-bold text-purple-800">全問演習モード</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="progress-text" class="font-semibold text-gray-800">解答済み: 0 / 44問</span>
+          <button type="button" onclick="toggleShuffleQuestions()" id="shuffle-btn" class="text-xs px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 active:bg-purple-200 transition">
+            問題シャッフル: OFF
+          </button>
+        </div>
+      </div>
+      <!-- プログレスバー -->
+      <div class="w-full h-2 bg-purple-100 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-purple-600 transition-all duration-300 ease-out rounded-full" style="width: 0%;"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテナ（Googleフォーム風カードレイアウト） -->
+  <main class="max-w-2xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+
+    <!-- タイトルカード（Googleフォーム風上部アクセントバー付き） -->
+    <section id="form-header-card" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div class="h-3 bg-purple-600 w-full"></div>
+      <div class="p-5 sm:p-7">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-purple-100 text-purple-800">ITパスポート / 基本情報技術者試験</span>
+          <span class="px-2.5 py-0.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600">全44問・解説付き</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-900 leading-snug mb-2">
+          基本情報技術者試験 重要知識チェック（四択演習）
+        </h1>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          テクノロジ・マネジメント・ストラテジの重要ポイント44問です。各問題の選択肢をタップして解答し、一番下の<strong>「送信して答え合わせをする」</strong>ボタンを押すと、採点結果と詳細な解説が表示されます。
+        </p>
+        <div class="mt-4 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+          <span>※ 選択肢の順番は毎回ランダムにシャッフルされます</span>
+          <button type="button" onclick="confirmReset()" class="text-purple-700 font-medium hover:underline py-1">
+            解答をクリアして最初から
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 採点結果スコアカード（送信後に表示） -->
+    <section id="result-summary-card" class="hidden bg-white rounded-xl shadow-md border-2 border-purple-500 overflow-hidden transition-all">
+      <div class="bg-purple-600 px-5 py-3 text-white flex items-center justify-between">
+        <span class="font-bold text-base sm:text-lg">採点結果レポート</span>
+        <span id="result-timestamp" class="text-xs text-purple-100"></span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-gray-100">
+          <div>
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">あなたのスコア</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="score-correct" class="text-4xl font-extrabold text-purple-700">0</span>
+              <span class="text-lg font-medium text-gray-500">/ <span id="score-total">44</span> 問正解</span>
+              <span id="score-rate" class="ml-2 px-2.5 py-0.5 text-sm font-bold rounded-full bg-purple-100 text-purple-800">0%</span>
+            </div>
+            <p id="score-message" class="mt-2 text-sm font-medium text-gray-700"></p>
+          </div>
+          <!-- 円グラフ風バッジ -->
+          <div class="flex items-center gap-3 bg-gray-50 p-3 rounded-xl border border-gray-200 self-start sm:self-center">
+            <div class="text-center px-2">
+              <div class="text-xs text-gray-500">正解</div>
+              <div id="stat-correct" class="text-lg font-bold text-emerald-600">0</div>
+            </div>
+            <div class="h-8 w-px bg-gray-200"></div>
+            <div class="text-center px-2">
+              <div class="text-xs text-gray-500">不正解</div>
+              <div id="stat-wrong" class="text-lg font-bold text-rose-600">0</div>
+            </div>
+            <div class="h-8 w-px bg-gray-200"></div>
+            <div class="text-center px-2">
+              <div class="text-xs text-gray-500">未解答</div>
+              <div id="stat-unanswered" class="text-lg font-bold text-gray-500">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- アクションボタン群 -->
+        <div class="mt-5 flex flex-col sm:flex-row gap-3">
+          <button type="button" id="retry-wrong-btn" onclick="startRetryWrongMode()" class="flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            <span id="retry-wrong-text">間違えた問題だけ解き直す</span>
+          </button>
+          <button type="button" onclick="resetAllQuiz()" class="flex-1 py-3 px-4 rounded-xl bg-purple-50 hover:bg-purple-100 active:bg-purple-200 text-purple-800 border border-purple-200 font-bold text-sm transition flex items-center justify-center gap-2">
+            <span>全44問を最初からやり直す</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 問題カード一覧コンテナ -->
+    <div id="questions-container" class="space-y-4">
+      <!-- JavaScriptで動的に問題カードを生成 -->
+    </div>
+
+    <!-- フォーム下部送信エリア -->
+    <section id="submit-section" class="pt-2 pb-8">
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-sm text-gray-600 text-center sm:text-left">
+          <p id="bottom-status-text" class="font-medium text-gray-800">現在 0 / 44 問に解答済みです</p>
+          <p class="text-xs text-gray-500 mt-0.5">未解答の問題があっても採点できます</p>
+        </div>
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <button type="button" onclick="handleSubmitQuiz()" id="submit-btn" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2">
+            <span>送信して答え合わせをする</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 右下フローティングボタン（トップへ戻る / 採点後は次の不正解へジャンプ） -->
+  <div class="fixed bottom-4 right-4 z-30 flex flex-col gap-2">
+    <button type="button" id="jump-wrong-fab" onclick="jumpToNextWrong()" class="hidden px-4 py-3 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-lg transition flex items-center gap-1.5">
+      <span>次の不正解へ</span>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+    </button>
+    <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="ページ上部へ戻る" class="self-end p-3 rounded-full bg-white text-gray-700 border border-gray-200 shadow-lg hover:bg-gray-50 active:bg-gray-100 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+    </button>
+  </div>
+
+  <!-- カスタムモーダル（alert/confirm代替） -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-gray-100 transform transition-all">
+      <h3 id="modal-title" class="text-lg font-bold text-gray-900 mb-2">確認</h3>
+      <p id="modal-message" class="text-sm text-gray-600 leading-relaxed mb-6"></p>
+      <div class="flex justify-end gap-2.5">
+        <button type="button" id="modal-cancel-btn" onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition">
+          キャンセル
+        </button>
+        <button type="button" id="modal-confirm-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-purple-600 hover:bg-purple-700 transition">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 全44問の問題・選択肢・詳細解説データベース
+    // =========================================================================
+    const QUIZ_DATA = [
+      {
+        id: 1,
+        category: "基礎理論（ビット演算）",
+        question: "16ビットのレジスタに16進数「ABCD」が格納されている。これを2ビットだけ右に論理シフトしたときの値（2進数表記）はどれか。",
+        options: [
+          "0010 1010 1111 0011",
+          "1110 1010 1111 0011",
+          "1010 1111 0011 0100",
+          "0101 0101 1110 0110"
+        ],
+        answerIndex: 0,
+        explanation: "16進数の「ABCD」を4ビットずつ2進数に変換すると、A(10)=1010、B(11)=1011、C(12)=1100、D(13)=1101 なので「1010 1011 1100 1101」になります。「論理シフト」では符号ビットを考慮せず、空いた上位ビットに「0」を補充します。右に2ビットずらすと、右端の「01」が押し出されて消え、左端に「00」が入るため「0010 1010 1111 0011」となります。（※先頭に11を入れるのは負数の算術右シフト、左に2ビットシフトすると1010 1111 0011 0100になります）"
+      },
+      {
+        id: 2,
+        category: "基礎理論（統計）",
+        question: "データの散らばり具合を表す「標準偏差」に関する記述として、適切なものはどれか。",
+        options: [
+          "全てのデータを2倍にしたものの標準偏差は、元の標準偏差の2倍になる",
+          "全てのデータに10を加えたものの標準偏差は、元の標準偏差より10大きくなる",
+          "全てのデータを2倍にしたものの標準偏差は、元の標準偏差の4倍になる",
+          "標準偏差は、各データと平均値との差の絶対値を合計した値である"
+        ],
+        answerIndex: 0,
+        explanation: "標準偏差はデータの広がり（スケール）を表す指標です。全てのデータを2倍にすると平均値も2倍になり、平均からの離れ具合（偏差）もすべて2倍になるため、標準偏差も元の2倍になります。なお、4倍になるのは「分散」です。また、全データに同じ定数（例：+10）を足しても分布の広がり自体は変わらないため、標準偏差は変化しません。"
+      },
+      {
+        id: 3,
+        category: "アルゴリズム",
+        question: "関数 f(x) は引数も戻り値も実数型である。この関数を使った①〜⑤から成る手続きを実行したところ、十分な回数繰り返した後に③で表示される y の値に変化がなくなった。このとき成立する関係式はどれか。\n\n① x ← a\n② y ← f(x)\n③ y の値を表示\n④ x ← y\n⑤ ②に戻る",
+        options: [
+          "f(y) = y",
+          "f(a) = y",
+          "f(y) = a",
+          "f(x) = a"
+        ],
+        answerIndex: 0,
+        explanation: "手続きの流れを追うと、③で表示された y の値が④で次の x に代入され（x ← y）、⑤で②に戻って再び y ← f(x)、つまり y ← f(y) が計算されます。十分な回数繰り返した後に「表示される y の値に変化がなくなった」ということは、計算前の y と計算後の f(y) が等しくなった（収束した）ことを意味するため、f(y) = y が成立します。"
+      },
+      {
+        id: 4,
+        category: "アルゴリズム",
+        question: "次の流れ図の処理が終了したとき、変数 x に格納されているものはどれか。ここで、a と b は正の整数であり、mod(x, y) は x を y で割った余りを返すものとする。\n\n[開始] → x ← a, y ← b → [ループ開始(y=0なら終了)] → t ← mod(x, y) → x ← y → y ← t → [ループへ戻る]",
+        options: [
+          "a と b の最大公約数",
+          "a と b の最小公倍数",
+          "a を b で割った商",
+          "a を b で割った余り"
+        ],
+        answerIndex: 0,
+        explanation: "このアルゴリズムは「ユークリッドの互除法」そのものです。2つの自然数 a, b について、大きい方を小さい方で割った余り（mod(x, y)）を求め、割る数と余りで同じ操作を繰り返していくと、余り y が 0 になったときの割る数 x が「a と b の最大公約数」になります。"
+      },
+      {
+        id: 5,
+        category: "プログラム構造",
+        question: "再帰（リカーシブ）プログラムの特徴として、適切なものはどれか。",
+        options: [
+          "実行中に、自分自身を呼び出すことができる",
+          "主記憶上のどのアドレスに配置しても、そのまま実行できる",
+          "複数のタスクから同時に呼び出されても、互いに干渉せず正しく動作する",
+          "一度実行された後に、再ロードせずに繰り返し実行できる"
+        ],
+        answerIndex: 0,
+        explanation: "再帰（リカーシブ）とは、関数やサブルーチンの処理の中で「自分自身を呼び出す」構造のことです（階乗の計算や木構造の探索などでよく使われます）。なお、他の選択肢はそれぞれ「再配置可能（リロケータブル）」「再入可能（リエントラント）」「再使用可能（リユーザブル）」の説明です。"
+      },
+      {
+        id: 6,
+        category: "ハードウェア・セキュリティ",
+        question: "PCのマザーボードなどに搭載されるセキュリティチップである「TPM（Trusted Platform Module）」の特徴として、適切なものはどれか。",
+        options: [
+          "OS及び他のハードウェアから独立して機能し、暗号キーなどの情報を安全に管理する",
+          "CPUの内部に内蔵され、主記憶装置との速度差を吸収するために使われる",
+          "電源を切ってもデータが消えない不揮発性メモリであり、BIOSの保存のみに使われる",
+          "ネットワーク上の不正アクセスを検知し、自動的に通信を遮断するファイアウォール機能を持つ"
+        ],
+        answerIndex: 0,
+        explanation: "TPM（Trusted Platform Module）は、PCのマザーボード上に実装される耐タンパ性を備えたセキュリティチップです。OSやCPUなどの他のハードウェアから独立して動作し、暗号鍵の生成・保管やデジタル署名の処理などを安全に行います（Windows 11のシステム要件としても有名です）。"
+      },
+      {
+        id: 7,
+        category: "ハードウェア（メモリ）",
+        question: "半導体メモリの一種である「DRAM」の説明として、適切なものはどれか。",
+        options: [
+          "リフレッシュ動作が必要なメモリであり、PCの主記憶（メインメモリ）として用いられる",
+          "フリップフロップ回路で構成され、高速だが高価なためキャッシュメモリに用いられる",
+          "紫外線や電気によってデータを消去・再書き込みできる不揮発性メモリである",
+          "製造時にデータが書き込まれ、後から内容を変更することができない読出し専用メモリである"
+        ],
+        answerIndex: 0,
+        explanation: "DRAM（Dynamic RAM）はコンデンサに電荷を蓄えてデータを記憶するため、時間経過とともに電荷が失われます。そのため定期的に再書き込みを行う「リフレッシュ動作」が必要です。回路が単純で大容量化・低コスト化に向いているため、PCの主記憶（メインメモリ）として広く使われます。なお、フリップフロップ回路を使い高速なのはSRAM（キャッシュメモリ用）です。"
+      },
+      {
+        id: 8,
+        category: "ハードウェア（記憶装置計算）",
+        question: "500バイトのセクタ8個を1ブロックとして、ブロック単位でファイル領域を割り当てて管理しているシステムがある。2,000バイト及び9,000バイトの2つのファイルを保存するとき、割り当てられるセクタ数の合計はいくらか。ここで、管理情報が占めるセクタは考慮しないものとする。",
+        options: [
+          "32",
+          "22",
+          "24",
+          "40"
+        ],
+        answerIndex: 0,
+        explanation: "1ブロックの容量は 500バイト × 8セクタ ＝ 4,000バイトです。ファイル領域は「ブロック単位」で割り当てられるため、端数が出ても1ブロック丸ごと消費します。\n・2,000バイトのファイル：4,000バイト以内なので 1ブロック（＝8セクタ）\n・9,000バイトのファイル：4,000 × 2 = 8,000バイトを超えるため 3ブロック（＝24セクタ）\n合計すると 8 ＋ 24 ＝ 32セクタとなります。"
+      },
+      {
+        id: 9,
+        category: "システム構成",
+        question: "クライアントサーバーシステムの特徴として、適切なものはどれか。",
+        options: [
+          "クライアントとサーバーが協調して目的の処理を遂行する分散処理形態であり、サーバーがサービスを提供する",
+          "全ての端末が対等な関係で接続され、専用の管理サーバーを置かずに直接データをやり取りする",
+          "大型汎用機（メインフレーム）に処理を集中させ、端末側では画面表示とキー入力のみを行う",
+          "ネットワーク上の複数台のコンピュータを仮想的に1台の高性能コンピュータとして動作させる"
+        ],
+        answerIndex: 0,
+        explanation: "クライアントサーバーシステムは、サービスの提供側（サーバー）と要求側（クライアント）に役割を分担し、ネットワークを介して協調しながら処理を進める分散処理形態です。なお、端末同士が対等に通信するのはP2P（ピアツーピア）、大型機に集中させるのは集中処理システムです。"
+      },
+      {
+        id: 10,
+        category: "ソフトウェア・OS",
+        question: "プログラムが動的に確保したメモリ領域について、不要になった後も解放しないことによって、使用可能なメモリ領域が徐々に減少していく現象はどれか。",
+        options: [
+          "メモリリーク",
+          "フラグメンテーション",
+          "スラッシング",
+          "バッファオーバーフロー"
+        ],
+        answerIndex: 0,
+        explanation: "「メモリリーク（Memory Leak：メモリ漏れ）」とは、プログラムのバグなどにより確保したメモリの解放処理が行われず、実行を続けるうちに使用可能な空きメモリが枯渇していく現象です。フラグメンテーションはメモリの断片化、スラッシングはページングが多発して処理効率が極端に低下する現象を指します。"
+      },
+      {
+        id: 11,
+        category: "ヒューマンインタフェース",
+        question: "ユーザインタフェース（UI）の設計における「統一性（一貫性）」の考え方として、適切なものはどれか。",
+        options: [
+          "利用者の利便性を図るために、各画面やアプリケーション間で操作方法や表示項目を統一する仕組み",
+          "利用者の習熟度に合わせて、初心者向けと上級者向けでメニューの項目数を自動的に切り替える仕組み",
+          "キーボードの代わりに音声やジェスチャなど複数の入力手段を同時に使えるようにする仕組み",
+          "誤操作を防ぐために、重要な削除処理を実行する直前に必ず確認ダイアログを表示する仕組み"
+        ],
+        answerIndex: 0,
+        explanation: "UI設計における「統一性（一貫性）」とは、同じシステム内や異なるアプリケーション間で、ボタンの配置・アイコンの意味・ショートカットキー・用語などのルールを統一することです。これにより、利用者は一度覚えた操作を他の画面でも直感的に使えるようになり、学習コストや誤操作を減らせます。"
+      },
+      {
+        id: 12,
+        category: "法務・OSS",
+        question: "OSI（Open Source Initiative）の定義に基づくオープンソースソフトウェア（OSS）の取扱いとして、適切なものはどれか。",
+        options: [
+          "社内での利用などのように、オープンソースソフトウェアを改変しても再配布しない場合は、ソースコードを公開しなくてよい",
+          "オープンソースソフトウェアを改変して再配布する場合でも、著作権表示はすべて削除しなければならない",
+          "オープンソースソフトウェアは個人利用に限り無償であり、営利企業の業務システムに利用することは禁止されている",
+          "オープンソースソフトウェアを利用したシステムを開発した場合、開発した独自部分のソースコードも無条件に公開しなければならない"
+        ],
+        answerIndex: 0,
+        explanation: "多くのOSSライセンス（GPLなどを含む）において、ソースコードの公開義務が発生するのは「ソフトウェアを外部へ再配布（頒布）するとき」です。自社内や個人で改変して利用するだけ（再配布しない）であれば、改変したソースコードを公開する義務はありません。また、OSSは商用利用や改変・再配布が自由に行えます。"
+      },
+      {
+        id: 13,
+        category: "マルチメディア",
+        question: "音声などのアナログデータをデジタル化するPCM（パルス符号変調）方式において、連続する音の信号を一定の周期で区切り、その時点の信号の大きさを取り出す処理はどれか。",
+        options: [
+          "標本化（サンプリング）",
+          "量子化",
+          "符号化",
+          "変調"
+        ],
+        answerIndex: 0,
+        explanation: "アナログ音声をデジタル化するPCM方式は、①標本化（サンプリング）→ ②量子化 → ③符号化 の3段階で行われます。\n①標本化：一定の時間間隔（周期）で信号の値を抜き出す処理\n②量子化：抜き出したアナログ値を、あらかじめ定めた段階的な整数値に丸める処理\n③符号化：量子化した数値を2進数のデータに変換する処理"
+      },
+      {
+        id: 14,
+        category: "データベース",
+        question: "C言語やJavaなどのホスト言語にSQL文を埋め込んで使用する「埋め込みSQL」において、問合せによって得られた複数行の導出表を1行ずつ取り出して処理するために使用されるものはどれか。",
+        options: [
+          "CURSOR（カーソル）",
+          "VIEW（ビュー）",
+          "TRIGGER（トリガ）",
+          "INDEX（インデックス）"
+        ],
+        answerIndex: 0,
+        explanation: "通常のSQL（SELECT文）は結果を集合（複数行の表）として一度に返しますが、一般的なプログラミング言語（ホスト言語）は1レコードずつ変数を介して処理します。このギャップを埋めるため、結果表の現在位置を指し示し、1行ずつ順番に取り出す仕組みが「CURSOR（カーソル）」です。"
+      },
+      {
+        id: 15,
+        category: "ネットワーク・セキュリティ",
+        question: "Webサーバのセキュリティ設定における「ディレクトリリスティング禁止設定」の目的はどれか。",
+        options: [
+          "インデックスファイル（index.htmlなど）が存在しない場合に、ディレクトリ内のファイル名一覧がブラウザに表示されるのを禁止する",
+          "URLのパスに「../」などを指定して、公開ディレクトリより上位のフォルダへアクセスされるのを禁止する",
+          "外部のWebサイトから自サイトの画像ファイルなどへ直接リンクが貼られるのを禁止する",
+          "管理画面へのログイン試行が一定回数失敗した場合に、該当IPアドレスからのアクセスを遮断する"
+        ],
+        answerIndex: 0,
+        explanation: "ディレクトリリスティングとは、URLでディレクトリ名を指定した際に、既定のファイル（index.htmlなど）がないと、そのフォルダ内にあるファイルやサブフォルダの一覧を自動的にHTML化して表示する機能です。これを禁止することで、バックアップファイルや非公開ファイルの存在を攻撃者に知られるリスクを防ぎます。（※「../」を使う攻撃はディレクトリトラバーサルです）"
+      },
+      {
+        id: 16,
+        category: "セキュリティ（暗号技術）",
+        question: "暗号方式の特徴として、適切なものはどれか。",
+        options: [
+          "大量のデータを短い時間で暗号化する場合には、公開鍵暗号方式よりも共通鍵暗号方式の方がよい",
+          "共通鍵暗号方式は、通信相手ごとに異なる鍵を用意する必要がないため、鍵の管理が公開鍵暗号方式より容易である",
+          "公開鍵暗号方式では、暗号化と復号に全く同じ鍵を使用するため、処理速度が非常に高速である",
+          "公開鍵暗号方式で暗号化したデータは、暗号化に使った公開鍵さえあれば誰でも復号できる"
+        ],
+        answerIndex: 0,
+        explanation: "共通鍵暗号方式（AESなど）は処理アルゴリズムがシンプルで高速なため、大量のデータを短時間で暗号化するのに適しています。一方、公開鍵暗号方式（RSAなど）は鍵の配送問題が解決できる反面、複雑な数学的計算を行うため処理に時間がかかります。実際の通信（HTTPSなど）では両者を組み合わせたハイブリッド暗号方式が使われます。"
+      },
+      {
+        id: 17,
+        category: "セキュリティ（認証）",
+        question: "ICカードとPIN（暗証番号）を用いた利用者認証におけるセキュリティ対策として、適切なものはどれか。",
+        options: [
+          "ICカードを新規発行して配送する場合には、PINを同封せず別経路（別便など）で利用者に知らせる",
+          "利用者が忘れないように、ICカードの裏面にPINを油性ペンで記載しておくよう指導する",
+          "利便性を高めるため、生年月日や電話番号と同じ4桁の数字をPINに設定することを推奨する",
+          "PINの入力を連続して誤った場合でも、利用者がいつでも再試行できるようロック機能は無効にしておく"
+        ],
+        answerIndex: 0,
+        explanation: "ICカード（所有物）とPIN（記憶情報）による二要素認証では、万が一配送途中で郵便物が盗難・紛失した際に両方が同時に第三者の手に渡るのを防ぐため、「ICカードとPIN通知書は別々の経路（別便・日時をずらすなど）で送付する」のが鉄則です。"
+      },
+      {
+        id: 18,
+        category: "セキュリティ（IoT）",
+        question: "IoTデバイスの「耐タンパ性」を高める実装技術とその効果に関する記述として、適切なものはどれか。",
+        options: [
+          "IoTデバイスに光を検知する回路を組み込むことによって、筐体（ケース）が開けられたときに内部の秘密情報を消去する",
+          "通信データをすべて平文で送信することによって、CPUの暗号化負荷を下げて熱暴走を防ぐ",
+          "デバイスのファームウェア書き換え機能を物理的に削除し、出荷後のセキュリティパッチ適用を不可能にする",
+          "無線LANのSSIDをステルス設定にすることによって、電波の到達距離を物理的に1メートル以内に制限する"
+        ],
+        answerIndex: 0,
+        explanation: "耐タンパ性とは、機器の内部構造や格納されている暗号鍵・秘密情報を、外部からの不正な解析（分解・プローブ接続・電力解析など）から守る性質のことです。筐体内部に光センサーや配線メッシュを組み込み、不正にケースがこじ開けられた瞬間にメモリ内の秘密情報を自動消去する仕組みなどが代表例です。"
+      },
+      {
+        id: 19,
+        category: "システム開発（テスト）",
+        question: "ソフトウェアのテスト手法である「ホワイトボックステスト」の特徴はどれか。",
+        options: [
+          "プログラムの内部構造（制御フローや分岐条件など）に注目してテストケースを作成する",
+          "プログラムの内部構造は意識せず、外部仕様書に基づいて入力と出力の関係だけを検証する",
+          "実際の本番環境と同じ負荷をかけて、システムの応答時間やスループットを計測する",
+          "開発者ではなく実際のエンドユーザーが操作し、業務要件を満たしているかを最終確認する"
+        ],
+        answerIndex: 0,
+        explanation: "ホワイトボックステストは、プログラムのソースコード（内部の論理構造・条件分岐・ループ経路など）に着目し、命令網羅や分岐網羅などの基準でテストケースを作成する手法です。内部を見ずに仕様書ベースで入出力を確認するのは「ブラックボックステスト」です。"
+      },
+      {
+        id: 20,
+        category: "システム開発（保守・手法）",
+        question: "ソフトウェア開発における「リバースエンジニアリング」の説明として、適切なものはどれか。",
+        options: [
+          "既存のソフトウェアのプログラムや動作を解析し、その仕様や設計構造を明らかにすること",
+          "プログラムの外部から見た振る舞いを変えずに、内部のソースコードの構造を整理・改善すること",
+          "要件定義から設計、実装、テストへと工程を順番に後戻りなく進める開発モデルのこと",
+          "設計書や仕様書をもとに、プログラムのソースコードを自動生成すること"
+        ],
+        answerIndex: 0,
+        explanation: "リバースエンジニアリングとは、完成している製品やソフトウェア（実行ファイルなど）を分解・解析して、その仕組みや仕様・設計情報を引き出す技術です。ソースコードが失われたレガシーシステムの仕様調査などに使われます。なお、振る舞いを変えずに内部コードを整理するのは「リファクタリング」です。"
+      },
+      {
+        id: 21,
+        category: "システム監査・内部統制",
+        question: "金融庁「財務報告に係る内部統制の評価及び監査の基準」に基づく内部統制の基本的要素6つのうち、「統制活動」に該当する具体例はどれか。",
+        options: [
+          "不正や誤謬を防ぐため、発注業務と検収業務をそれぞれ別の担当者に分担させること",
+          "経営者が全従業員に対して、法令遵守と倫理観の重要性をメッセージとして発信すること",
+          "事業目標の達成を阻害する要因を識別し、その発生可能性と影響度を分析・評価すること",
+          "内部統制が有効に機能しているかを日常的および独立的に評価・監視すること"
+        ],
+        answerIndex: 0,
+        explanation: "内部統制の6つの基本的要素は「統制環境」「リスクの評価と対応」「統制活動」「情報と伝達」「モニタリング」「ITへの対応」です。「統制活動」は経営者の命令や指示が適切に実行されるように定める方針や手続きのことで、権限と職責の明確化や職務の分離（発注と検収を別担当にするなど）が代表例です。"
+      },
+      {
+        id: 22,
+        category: "経営戦略（SWOT分析）",
+        question: "SWOT分析を用いて識別した、自社製品に関する「外部要因」に該当するものはどれか。",
+        options: [
+          "異業種からの新規参入による競争激化の脅威",
+          "自社が保有する特許技術による高い製品品質",
+          "主要部品の生産設備が老朽化していること",
+          "全国に展開している強力な販売代理店ネットワーク"
+        ],
+        answerIndex: 0,
+        explanation: "SWOT分析では、自社でコントロールできる「内部環境（強み：Strength、弱み：Weakness）」と、自社では直接コントロールできない市場や社会などの「外部環境（機会：Opportunity、脅威：Threat）」に分けて分析します。「新規参入による脅威」は外部環境（Threat）です。他の3つはすべて社内の強み・弱み（内部要因）です。"
+      },
+      {
+        id: 23,
+        category: "経営戦略（マーケティング）",
+        question: "市場における「コモディティ化」の説明として、適切なものはどれか。",
+        options: [
+          "技術の成熟や標準化などによって、他社製品との機能・品質面での差別化が困難になり、主に価格で競争するようになること",
+          "特定のニッチ市場に経営資源を集中させることで、大企業との直接競争を避けて高い利益率を確保すること",
+          "顧客一人ひとりの購買履歴を分析し、個人に最適化された商品やサービスを個別に提案すること",
+          "製品の発売直後に高い価格を設定し、新技術に関心の高い層から早期に開発コストを回収すること"
+        ],
+        answerIndex: 0,
+        explanation: "コモディティ化（日用品化）とは、参入企業の増加や技術の普及によってどのメーカーの製品も性能や品質が似通ってしまい、消費者にとって「どれを買っても同じ」状態になる現象です。結果として価格競争に陥りやすくなります。"
+      },
+      {
+        id: 24,
+        category: "企業活動（EDI）",
+        question: "企業間で受発注データなどを電子的に交換する「EDI（電子データ交換）」を実施するための4つの規約のうち、「情報表現規約」で取り決めるものはどれか。",
+        options: [
+          "取引データに用いるメッセージの形式（フォーマット）やコード体系",
+          "通信回線の種類や伝送制御手順などのネットワークプロトコル",
+          "取引先との契約条件や受発注の締め時間、責任分担などの取引ルール",
+          "取引データの送信時刻や相手先システムとの接続スケジュール"
+        ],
+        answerIndex: 0,
+        explanation: "EDIの規約は下位から順に①情報伝達規約（通信プロトコル）→ ②情報表現規約（データのフォーマット・コード・構文規則）→ ③業務運用規約（運用時間や手順）→ ④取引基本規約（契約や法的ルール）の4階層に分かれています。「メッセージの形式（フォーマット）」は情報表現規約で定めます。"
+      },
+      {
+        id: 25,
+        category: "法務（サイバーセキュリティ基本法）",
+        question: "サイバーセキュリティ基本法に基づき、国のサイバーセキュリティ施策を総合的かつ効果的に推進するために設置されている「サイバーセキュリティ戦略本部」はどこに置かれているか。",
+        options: [
+          "内閣",
+          "総務省",
+          "経済産業省",
+          "警察庁"
+        ],
+        answerIndex: 0,
+        explanation: "サイバーセキュリティ基本法に基づき、サイバーセキュリティ戦略本部は「内閣」に設置されています（本部長は内閣官房長官が務めます）。特定の省庁だけでなく、国全体で横断的にセキュリティ対策を推進するための司令塔の役割を担っています。"
+      },
+      {
+        id: 26,
+        category: "セキュリティ（認証要素）",
+        question: "利用者が「知っている情報（パスワードなど）」と、所有物である「スマートフォン（ワンタイムパスワードアプリやSMSなど）」のように、異なる種類の要素を組み合わせて行う認証方式はどれか。",
+        options: [
+          "多要素認証",
+          "シングルサインオン",
+          "リスクベース認証",
+          "バイオメトリクス認証"
+        ],
+        answerIndex: 0,
+        explanation: "認証の3要素である「知識情報（パスワード等）」「所持情報（スマホ・ICカード等）」「生体情報（指紋・顔等）」のうち、異なる2つ以上の要素を組み合わせて本人確認を行う方式を「多要素認証（MFA）」と呼びます。パスワードと秘密の質問（どちらも知識情報）の組み合わせは「二段階認証」ですが「多要素認証」ではありません。"
+      },
+      {
+        id: 27,
+        category: "ネットワーク（IPアドレス）",
+        question: "IPv4アドレスのうち、組織内のLANなどで自由に割り当てることができる「プライベートIPアドレス」に該当するものはどれか。",
+        options: [
+          "172.16.1.10",
+          "172.32.1.10",
+          "192.169.1.10",
+          "11.0.0.1"
+        ],
+        answerIndex: 0,
+        explanation: "IPv4のプライベートIPアドレスの範囲は以下の3つに定められています。\n・クラスA：10.0.0.0 ～ 10.255.255.255\n・クラスB：172.16.0.0 ～ 172.31.255.255\n・クラスC：192.168.0.0 ～ 192.168.255.255\nしたがって、「172.16.1.10」はクラスBのプライベートIPアドレスです。（172.32.x.x や 192.169.x.x は範囲外なのでグローバルIPアドレスです）"
+      },
+      {
+        id: 28,
+        category: "データベース（SQL）",
+        question: "次のSQL文を実行して得られる結果はどれか。\n\nSELECT COUNT(*) FROM 社員 WHERE 部署 = '営業';",
+        options: [
+          "営業部に所属する社員の人数",
+          "社員テーブルに登録されている全社員の人数",
+          "営業部に所属する社員の氏名一覧",
+          "部署ごとの社員数の一覧"
+        ],
+        answerIndex: 0,
+        explanation: "「FROM 社員」で社員テーブルを指定し、「WHERE 部署 = '営業'」で部署列が'営業'である行だけに絞り込んでいます。さらに集約関数「COUNT(*)」によって条件に一致した行数を数えるため、「営業部に所属する社員の人数」が取得されます。"
+      },
+      {
+        id: 29,
+        category: "アルゴリズム（探索）",
+        question: "あらかじめ昇順または降順に整列済みのデータ列に対して、中央の値と目的の値を比較して探索範囲を半分ずつ絞り込みながら効率よく探索する手法はどれか。",
+        options: [
+          "二分探索法（バイナリサーチ）",
+          "線形探索法（リニアサーチ）",
+          "ハッシュ探索法",
+          "幅優先探索"
+        ],
+        answerIndex: 0,
+        explanation: "「二分探索法（バイナリサーチ）」は、整列済みのデータの中央要素と探索値を比較し、大小関係に応じて探索対象を半分（左側または右側）に絞り込んでいく高速なアルゴリズムです。平均計算量は O(log n) となります。"
+      },
+      {
+        id: 30,
+        category: "ハードウェア（CPU）",
+        question: "CPUの内部や近傍に、小容量だが高速な「キャッシュメモリ」を搭載して利用する主な目的はどれか。",
+        options: [
+          "高速なCPUと比較的低速な主記憶装置（メインメモリ）との処理速度の差を吸収するため",
+          "主記憶装置の容量が不足した際に、ハードディスクの一部を仮想メモリとして利用するため",
+          "PCの電源を切った後も、現在作業中のデータやOSの状態を保持するため",
+          "複数のCPUコア間で同じプログラムを同時に並列実行する際の同期をとるため"
+        ],
+        answerIndex: 0,
+        explanation: "CPUの演算速度は非常に高速であるのに対し、主記憶装置（DRAM）の読み書き速度はそれに比べて遅いため、CPUがデータ待ち状態（ボトルネック）になりがちです。そこで、使用頻度の高いデータや命令を高速なSRAMで構成された「キャッシュメモリ」に一時保存し、両者の速度差を埋めています。"
+      },
+      {
+        id: 31,
+        category: "セキュリティ対策",
+        question: "PCやサーバー内のファイルを勝手に暗号化し、復号と引き換えに金銭を要求する「ランサムウェア」の被害に備える対策として、最も有効なものはどれか。",
+        options: [
+          "ネットワークから切り離されたオフライン環境や変更不可ストレージへの定期的なバックアップ",
+          "通信経路を暗号化するために、すべてのWebサイトでHTTPS（TLS）通信を使用する",
+          "パスワードの定期的な変更を義務付け、英数字記号を含む12文字以上に設定する",
+          "無線LANの暗号化方式をWEPからWPA2/WPA3へ変更する"
+        ],
+        answerIndex: 0,
+        explanation: "ランサムウェアに感染すると、PC本体だけでなくネットワークで常時接続されている共有フォルダやNAS上のバックアップファイルまで暗号化されてしまうことがあります。そのため、ネットワークから切り離された媒体（オフラインバックアップ）や書き換え不能（イミュータブル）な領域に定期バックアップを取っておくことが、業務復旧において最も有効です。"
+      },
+      {
+        id: 32,
+        category: "システム開発手法",
+        question: "「アジャイル開発」の特徴として、適切なものはどれか。",
+        options: [
+          "機能単位の小さなサイクル（イテレーション）で計画・設計・実装・テストを短期間で反復し、変化に柔軟に対応する",
+          "開発の全工程を上流から下流へ順番に進め、原則として前工程への後戻りをしない",
+          "プロトタイプ（試作品）を作成して利用者に評価してもらい、要件を確定させてから本番開発に入る",
+          "プログラムのソースコードを公開し、世界中の開発者がボランティアで機能追加や修正を行う"
+        ],
+        answerIndex: 0,
+        explanation: "アジャイル（Agile：素早い）開発は、1〜4週間程度の短い期間（イテレーション／スプリント）ごとに「計画→設計→実装→テスト→リリース」のサイクルを繰り返し、顧客からのフィードバックを取り入れながら価値の高い機能から優先的に開発していく手法です。"
+      },
+      {
+        id: 33,
+        category: "経営戦略（フレームワーク）",
+        question: "経営戦略の分析手法である「SWOT分析」における「T（Threat）」が意味するものはどれか。",
+        options: [
+          "脅威",
+          "強み",
+          "弱み",
+          "機会"
+        ],
+        answerIndex: 0,
+        explanation: "SWOT分析の4文字はそれぞれ以下の英単語の頭文字です。\n・S（Strength）：強み（内部環境・プラス要因）\n・W（Weakness）：弱み（内部環境・マイナス要因）\n・O（Opportunity）：機会（外部環境・プラス要因）\n・T（Threat）：脅威（外部環境・マイナス要因）"
+      },
+      {
+        id: 34,
+        category: "ネットワーク（プロトコル）",
+        question: "インターネット上で、「example.com」のような人間が覚えやすいドメイン名と、「192.0.2.1」のようなIPアドレスの対応付け（名前解決）を行う仕組みはどれか。",
+        options: [
+          "DNS（Domain Name System）",
+          "DHCP（Dynamic Host Configuration Protocol）",
+          "ARP（Address Resolution Protocol）",
+          "NAT（Network Address Translation）"
+        ],
+        answerIndex: 0,
+        explanation: "「DNS（Domain Name System）」は、ドメイン名（ホスト名）とIPアドレスを相互に変換（名前解決）する仕組みです。なお、DHCPはIPアドレスの自動割り当て、ARPはIPアドレスからMACアドレスを調べるプロトコル、NATはプライベートIPとグローバルIPを変換する技術です。"
+      },
+      {
+        id: 35,
+        category: "プロジェクトマネジメント",
+        question: "日程計画で用いられるアローダイアグラムにおける「クリティカルパス」の説明として、適切なものはどれか。",
+        options: [
+          "プロジェクト全体の最短完了時間を決定する、余裕時間（フロート）のない最長の作業経路",
+          "最も多くの人員やコストが投入されている、予算管理上もっとも重要な作業経路",
+          "作業の遅延が起きても、後続の作業や全体の完了予定日に全く影響を与えない作業経路",
+          "プロジェクトの開始から終了まで、最も少ない作業工程数で通過できる最短経路"
+        ],
+        answerIndex: 0,
+        explanation: "クリティカルパス（Critical Path：臨界経路）とは、プロジェクト開始から終了までの経路のうち、所要日数の合計が最も長くなる経路のことです。この経路上の作業が1日でも遅れるとプロジェクト全体の完了が1日遅れるため、重点的な進捗管理が必要になります。"
+      },
+      {
+        id: 36,
+        category: "基礎理論（基数変換）",
+        question: "2進数「11010」を10進数に変換した値はどれか。",
+        options: [
+          "26",
+          "22",
+          "24",
+          "52"
+        ],
+        answerIndex: 0,
+        explanation: "2進数の各桁の重み（右から 1, 2, 4, 8, 16）を掛けて合計します。\n・1 × 16 ＝ 16\n・1 × 8 ＝ 8\n・0 × 4 ＝ 0\n・1 × 2 ＝ 2\n・0 × 1 ＝ 0\n合計：16 ＋ 8 ＋ 0 ＋ 2 ＋ 0 ＝ 26 となります。"
+      },
+      {
+        id: 37,
+        category: "ハードウェア（CPU性能）",
+        question: "クロック周波数 3GHz のCPUの説明として、適切なものはどれか。",
+        options: [
+          "1秒間に30億回程度のクロック信号を発生し、回路の動作タイミングを制御する",
+          "1秒間に300万回の浮動小数点演算を実行することができる",
+          "主記憶装置との間で1秒間に3ギガバイトのデータを転送できる",
+          "CPU内部に30億個のトランジスタが集積されている"
+        ],
+        answerIndex: 0,
+        explanation: "クロック周波数の単位「Hz（ヘルツ）」は「1秒間あたりの回数」を表します。接頭辞の「G（ギガ）」は 10の9乗（10億）を意味するため、3GHz ＝ 3 × 10億 ＝ 30億回／秒 のクロック信号を発生させることを表します。"
+      },
+      {
+        id: 38,
+        category: "ハードウェア（RAID）",
+        question: "複数台の磁気ディスクを組み合わせて信頼性や性能を高める技術のうち、「RAID1」の特徴として適切なものはどれか。",
+        options: [
+          "複数のディスクに全く同じデータを同時に書き込み、片方が故障してもデータを保護する（ミラーリング）",
+          "データをブロック単位に分割して複数のディスクに並行書き込みし、アクセス速度を向上させる（ストライピング）",
+          "データとともに誤り訂正用のパリティ情報を3台以上のディスクに分散して書き込む",
+          "パリティ情報を専用の1台のディスクに集中して書き込み、残りのディスクにデータを分散保存する"
+        ],
+        answerIndex: 0,
+        explanation: "RAID1は「ミラーリング」とも呼ばれ、2台（またはそれ以上）のディスクに全く同じデータを複製して書き込む方式です。1台が故障してももう1台からデータを読み出せるため耐障害性（可用性）が高くなります。なお、高速化のみを行うのはRAID0（ストライピング）、パリティを分散するのはRAID5です。"
+      },
+      {
+        id: 39,
+        category: "ソフトウェア設計（オブジェクト指向）",
+        question: "オブジェクト指向の「3大要素」に【含まれない】ものはどれか。",
+        options: [
+          "正規化",
+          "カプセル化",
+          "継承（インヘリタンス）",
+          "ポリモーフィズム（多態性）"
+        ],
+        answerIndex: 0,
+        explanation: "オブジェクト指向の3大要素は「カプセル化（データと手続きをまとめ外部から隠蔽する）」「継承（親クラスの性質を子クラスが引き継ぐ）」「ポリモーフィズム（同じメッセージでもオブジェクトによって異なる振る舞いをする）」の3つです。「正規化」は関係データベースの設計においてデータの重複や矛盾をなくすための手法です。"
+      },
+      {
+        id: 40,
+        category: "セキュリティ（攻撃手法）",
+        question: "実在する金融機関やショッピングサイトなどを装った電子メールを送りつけ、リンク先の偽Webサイトへ誘導してIDやパスワード、クレジットカード番号などを盗み出す攻撃はどれか。",
+        options: [
+          "フィッシング（Phishing）",
+          "クロスサイトスクリプティング（XSS）",
+          "SQLインジェクション",
+          "ブルートフォース攻撃"
+        ],
+        answerIndex: 0,
+        explanation: "「フィッシング（Phishing）」は、信頼できる企業やサービスになりすましたメールやSMSから偽サイト（フィッシングサイト）へ誘導し、利用者に自ら認証情報や個人情報を入力させて窃取する詐欺的攻撃手法です。"
+      },
+      {
+        id: 41,
+        category: "企業活動（財務会計）",
+        question: "企業の資金繰りや現金の増減を示す「キャッシュフロー計算書」において、「営業活動によるキャッシュフロー」に区分されるものはどれか。",
+        options: [
+          "商品の仕入れによる支出",
+          "固定資産（工場や機械設備）の取得による支出",
+          "銀行からの新規借入れによる収入",
+          "株主への配当金の支払いによる支出"
+        ],
+        answerIndex: 0,
+        explanation: "キャッシュフロー計算書は3つに区分されます。\n・営業活動によるCF：本業の営業取引による現金収支（商品の販売収入、商品の仕入支出、人件費など）\n・投資活動によるCF：将来の利益獲得のための投資収支（固定資産や有価証券の取得・売却など）\n・財務活動によるCF：資金調達や返済に関する収支（借入れ・返済、新株発行、配当金の支払いなど）"
+      },
+      {
+        id: 42,
+        category: "技術開発戦略",
+        question: "技術革新の分類における「プロセスイノベーション」に関する説明として、適切なものはどれか。",
+        options: [
+          "製品の品質向上や大幅なコスト削減を実現する、革新的な製造工程や業務プロセスの導入",
+          "これまでに市場に存在しなかった画期的な新製品や新サービスを開発して市場に投入すること",
+          "既存の製品が市場で普及しすぎて価格競争に陥り、利益率が低下していく現象",
+          "他社が開発した優れたビジネスモデルや技術を導入し、自社向けに改良して展開すること"
+        ],
+        answerIndex: 0,
+        explanation: "イノベーションは大きく2つに分けられます。「プロセスイノベーション」は、製品の作り方や提供方法（製造工程・物流・業務プロセス）を革新して生産性向上やコスト削減を実現することです。一方、画期的な新製品そのものを生み出すことは「プロダクトイノベーション」と呼びます。"
+      },
+      {
+        id: 43,
+        category: "プロジェクトマネジメント",
+        question: "プロジェクトのスコープ管理において、プロジェクトで達成すべき作業全体を上位の成果物から下位の具体的な作業要素へと階層構造で段階的に細かく分解していく手法（構成図）はどれか。",
+        options: [
+          "WBS（Work Breakdown Structure）",
+          "PERT（Program Evaluation and Review Technique）",
+          "CPM（Critical Path Method）",
+          "EVM（Earned Value Management）"
+        ],
+        answerIndex: 0,
+        explanation: "「WBS（作業分解構成図）」は、プロジェクト全体の作業を管理しやすい単位（ワークパッケージ）まで階層的に細分化する手法です。WBSを作成することで作業の抜け漏れを防ぎ、スケジュールやコストの見積もりの基礎とします。"
+      },
+      {
+        id: 44,
+        category: "プロジェクトマネジメント（工数計算）",
+        question: "次の表に示す3種類の設計書をすべて作成し完了させるための、残りの総工数（人時）はいくらか。\n\n・基本設計書：予定枚数 80枚 ／ 1枚あたり工数 5人時 ／ 作成済み枚数 80枚\n・詳細設計書：予定枚数 300枚 ／ 1枚あたり工数 2人時 ／ 作成済み枚数 200枚\n・テスト設計書：予定枚数 500枚 ／ 1枚あたり工数 2人時 ／ 作成済み枚数 50枚",
+        options: [
+          "1,100",
+          "2,000",
+          "900",
+          "550"
+        ],
+        answerIndex: 0,
+        explanation: "それぞれの設計書について「残り枚数 × 1枚あたりの工数」を計算し、合計します。\n・基本設計書：(80枚 - 80枚) × 5人時 ＝ 0枚 × 5 ＝ 0人時\n・詳細設計書：(300枚 - 200枚) × 2人時 ＝ 100枚 × 2 ＝ 200人時\n・テスト設計書：(500枚 - 50枚) × 2人時 ＝ 450枚 × 2 ＝ 900人時\n\nこれらを合計すると 0 ＋ 200 ＋ 900 ＝ 1,100人時 になります。（※全体の総工数は 400 + 600 + 1000 = 2,000人時です）"
+      }
+    ];
+
+    // =========================================================================
+    // アプリケーション状態管理
+    // =========================================================================
+    let activeQuestions = [];     // 現在表示中の問題配列（シャッフル済み選択肢を含む）
+    let userAnswers = {};         // { questionId: selectedOptionText }
+    let isSubmitted = false;      // 採点済みかどうか
+    let isQuestionShuffled = false;
+    let isRetryWrongMode = false;
+    let modalCallback = null;
+
+    // 配列をランダムにシャッフルするユーティリティ（Fisher-Yates）
+    function shuffleArray(array) {
+      const cloned = [...array];
+      for (let i = cloned.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+      }
+      return cloned;
+    }
+
+    // 問題セットの構築（各問題の選択肢は常にシャッフル）
+    function buildQuestionSet(sourceList) {
+      const list = isQuestionShuffled ? shuffleArray(sourceList) : [...sourceList];
+      return list.map((q) => {
+        const correctText = q.options[q.answerIndex];
+        const shuffledOptions = shuffleArray(q.options);
+        return {
+          ...q,
+          correctText,
+          shuffledOptions
+        };
+      });
+    }
+
+    // 初期化処理
+    function initQuiz() {
+      isSubmitted = false;
+      isRetryWrongMode = false;
+      userAnswers = {};
+      activeQuestions = buildQuestionSet(QUIZ_DATA);
+
+      document.getElementById("mode-badge").textContent = "全問演習モード";
+      document.getElementById("mode-badge").className = "font-bold text-purple-800";
+      document.getElementById("result-summary-card").classList.add("hidden");
+      document.getElementById("submit-section").classList.remove("hidden");
+      document.getElementById("jump-wrong-fab").classList.add("hidden");
+
+      renderQuestions();
+      updateProgress();
+    }
+
+    // 問題カード一覧のレンダリング
+    function renderQuestions() {
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+
+      activeQuestions.forEach((q, idx) => {
+        const selectedText = userAnswers[q.id];
+        const isCorrect = isSubmitted && selectedText === q.correctText;
+        const isWrong = isSubmitted && selectedText !== undefined && selectedText !== q.correctText;
+        const isUnanswered = isSubmitted && selectedText === undefined;
+
+        // カード枠線の状態クラス
+        let cardBorderClass = "border-gray-200";
+        if (isSubmitted) {
+          if (isCorrect) cardBorderClass = "border-emerald-400 ring-1 ring-emerald-400";
+          else if (isWrong) cardBorderClass = "border-rose-400 ring-1 ring-rose-400";
+          else cardBorderClass = "border-amber-400 ring-1 ring-amber-400";
+        } else if (selectedText !== undefined) {
+          cardBorderClass = "border-purple-300";
+        }
+
+        const card = document.createElement("article");
+        card.id = `question-card-${q.id}`;
+        card.className = `bg-white rounded-xl shadow-sm border ${cardBorderClass} p-5 sm:p-6 transition-all`;
+        if (isSubmitted && !isCorrect) {
+          card.dataset.wrong = "true";
+        }
+
+        // ヘッダーバッジ（問題番号・カテゴリ・採点結果ステータス）
+        let statusBadgeHTML = "";
+        if (isSubmitted) {
+          if (isCorrect) {
+            statusBadgeHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+              正解！
+            </span>`;
+          } else if (isWrong) {
+            statusBadgeHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+              不正解
+            </span>`;
+          } else {
+            statusBadgeHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+              未解答
+            </span>`;
+          }
+        }
+
+        // 問題文の改行整形
+        const formattedQuestion = escapeHTML(q.question).replace(/\n/g, "<br>");
+
+        // 選択肢HTML生成
+        const optionsHTML = q.shuffledOptions.map((optText, optIdx) => {
+          const isSelected = selectedText === optText;
+          const isThisCorrect = optText === q.correctText;
+
+          let optionStyle = "bg-white border-gray-200 hover:bg-purple-50/60 hover:border-purple-300 text-gray-800";
+          let radioOuter = "border-gray-400 bg-white";
+          let radioInner = "";
+          let rightIcon = "";
+
+          if (!isSubmitted) {
+            if (isSelected) {
+              optionStyle = "bg-purple-50 border-purple-600 text-purple-950 font-medium shadow-2xs";
+              radioOuter = "border-purple-600 bg-white";
+              radioInner = `<span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>`;
+            }
+          } else {
+            // 採点後の表示スタイル
+            if (isThisCorrect) {
+              optionStyle = "bg-emerald-50 border-emerald-500 text-emerald-950 font-bold";
+              radioOuter = "border-emerald-600 bg-emerald-600";
+              radioInner = `<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`;
+              rightIcon = `<span class="ml-auto shrink-0 text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">正解</span>`;
+            } else if (isSelected && !isThisCorrect) {
+              optionStyle = "bg-rose-50 border-rose-500 text-rose-950 font-medium";
+              radioOuter = "border-rose-600 bg-rose-600";
+              radioInner = `<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+              rightIcon = `<span class="ml-auto shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">あなたの選択</span>`;
+            } else {
+              optionStyle = "bg-gray-50/70 border-gray-200 text-gray-500 opacity-80";
+            }
+          }
+
+          const cursorClass = isSubmitted ? "cursor-default" : "cursor-pointer";
+          const clickAttr = isSubmitted ? "" : `onclick="selectOption(${q.id}, ${optIdx})"`;
+
+          return `
+            <div ${clickAttr} role="radio" aria-checked="${isSelected}" tabindex="${isSubmitted ? -1 : 0}"
+              class="option-card ${cursorClass} flex items-center gap-3.5 p-3.5 sm:p-4 rounded-xl border-2 ${optionStyle}">
+              <span class="w-5 h-5 rounded-full border-2 ${radioOuter} flex items-center justify-center shrink-0 transition-colors">
+                ${radioInner}
+              </span>
+              <span class="text-sm sm:text-base leading-snug break-words">${escapeHTML(optText)}</span>
+              ${rightIcon}
+            </div>
+          `;
+        }).join("");
+
+        // 解説ボックス（採点後に表示）
+        let explanationHTML = "";
+        if (isSubmitted) {
+          const formattedExp = escapeHTML(q.explanation).replace(/\n/g, "<br>");
+          explanationHTML = `
+            <div class="mt-4 pt-4 border-t border-gray-100">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1.5">
+                  <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                  <span>解説・ポイント</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${formattedExp}</p>
+              </div>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-purple-600 text-white">
+                Q${idx + 1} <span class="font-normal opacity-80 ml-1">(No.${q.id})</span>
+              </span>
+              <span class="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
+                ${escapeHTML(q.category)}
+              </span>
+            </div>
+            ${statusBadgeHTML}
+          </div>
+          <h2 class="text-base sm:text-[17px] font-bold text-gray-900 leading-relaxed mb-4">
+            ${formattedQuestion}
+          </h2>
+          <div class="space-y-2.5" role="radiogroup">
+            ${optionsHTML}
+          </div>
+          ${explanationHTML}
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // 選択肢タップ時の処理
+    function selectOption(questionId, optionIndex) {
+      if (isSubmitted) return;
+      const question = activeQuestions.find((q) => q.id === questionId);
+      if (!question) return;
+
+      const chosenText = question.shuffledOptions[optionIndex];
+      // 同じ選択肢をもう一度タップしたら選択解除（Googleフォーム風）
+      if (userAnswers[questionId] === chosenText) {
+        delete userAnswers[questionId];
+      } else {
+        userAnswers[questionId] = chosenText;
+      }
+
+      // 対象カードだけ高速再描画
+      renderSingleQuestionCard(questionId);
+      updateProgress();
+    }
+
+    // 単一カードの効率的な部分更新
+    function renderSingleQuestionCard(questionId) {
+      const idx = activeQuestions.findIndex((q) => q.id === questionId);
+      if (idx === -1) return;
+      const q = activeQuestions[idx];
+      const oldCard = document.getElementById(`question-card-${questionId}`);
+      if (!oldCard) return;
+
+      const selectedText = userAnswers[q.id];
+      oldCard.className = `bg-white rounded-xl shadow-sm border ${selectedText !== undefined ? "border-purple-300" : "border-gray-200"} p-5 sm:p-6 transition-all`;
+
+      const radioGroup = oldCard.querySelector('[role="radiogroup"]');
+      if (!radioGroup) return;
+
+      radioGroup.innerHTML = q.shuffledOptions.map((optText, optIdx) => {
+        const isSelected = selectedText === optText;
+        const optionStyle = isSelected
+          ? "bg-purple-50 border-purple-600 text-purple-950 font-medium shadow-2xs"
+          : "bg-white border-gray-200 hover:bg-purple-50/60 hover:border-purple-300 text-gray-800";
+        const radioOuter = isSelected ? "border-purple-600 bg-white" : "border-gray-400 bg-white";
+        const radioInner = isSelected ? `<span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>` : "";
+
+        return `
+          <div onclick="selectOption(${q.id}, ${optIdx})" role="radio" aria-checked="${isSelected}" tabindex="0"
+            class="option-card cursor-pointer flex items-center gap-3.5 p-3.5 sm:p-4 rounded-xl border-2 ${optionStyle}">
+            <span class="w-5 h-5 rounded-full border-2 ${radioOuter} flex items-center justify-center shrink-0 transition-colors">
+              ${radioInner}
+            </span>
+            <span class="text-sm sm:text-base leading-snug break-words">${escapeHTML(optText)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // プログレスバーと解答数テキストの更新
+    function updateProgress() {
+      const total = activeQuestions.length;
+      const answeredCount = activeQuestions.filter((q) => userAnswers[q.id] !== undefined).length;
+      const percent = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
+
+      document.getElementById("progress-text").textContent = `解答済み: ${answeredCount} / ${total}問`;
+      document.getElementById("progress-bar").style.width = `${percent}%`;
+      document.getElementById("bottom-status-text").textContent = `現在 ${answeredCount} / ${total} 問に解答済みです`;
+    }
+
+    // 送信（答え合わせ）ボタン押下時
+    function handleSubmitQuiz() {
+      const total = activeQuestions.length;
+      const answeredCount = activeQuestions.filter((q) => userAnswers[q.id] !== undefined).length;
+      const unansweredCount = total - answeredCount;
+
+      if (unansweredCount > 0) {
+        openModal(
+          "未解答の問題があります",
+          `まだ ${unansweredCount} 問が未解答です。このまま送信して答え合わせを行いますか？（未解答の問題は不正解扱いとなります）`,
+          () => executeGrading()
+        );
+      } else {
+        executeGrading();
+      }
+    }
+
+    // 採点処理の実行と結果表示
+    function executeGrading() {
+      isSubmitted = true;
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      let unansweredCount = 0;
+
+      activeQuestions.forEach((q) => {
+        const ans = userAnswers[q.id];
+        if (ans === undefined) {
+          unansweredCount++;
+        } else if (ans === q.correctText) {
+          correctCount++;
+        } else {
+          wrongCount++;
+        }
+      });
+
+      const total = activeQuestions.length;
+      const rate = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      // 評価メッセージの決定
+      let message = "";
+      if (rate === 100) {
+        message = "パーフェクト！全問正解です。試験本番でもバッチリ得点できます！";
+      } else if (rate >= 80) {
+        message = "素晴らしい成績です！合格ラインを大きく上回っています。";
+      } else if (rate >= 60) {
+        message = "合格基準（60%）到達です！間違えた問題を復習して盤石にしましょう。";
+      } else {
+        message = "解説を読んでポイントを確認し、「間違えた問題だけ解き直す」で再挑戦しましょう！";
+      }
+
+      // スコアカードへの反映
+      document.getElementById("score-correct").textContent = correctCount;
+      document.getElementById("score-total").textContent = total;
+      document.getElementById("score-rate").textContent = `${rate}%`;
+      document.getElementById("score-message").textContent = message;
+      document.getElementById("stat-correct").textContent = correctCount;
+      document.getElementById("stat-wrong").textContent = wrongCount;
+      document.getElementById("stat-unanswered").textContent = unansweredCount;
+
+      const now = new Date();
+      document.getElementById("result-timestamp").textContent =
+        `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")} 採点`;
+
+      // 「間違えた問題だけ解き直す」ボタンの表示制御
+      const totalMissed = wrongCount + unansweredCount;
+      const retryBtn = document.getElementById("retry-wrong-btn");
+      if (totalMissed > 0) {
+        retryBtn.classList.remove("hidden");
+        document.getElementById("retry-wrong-text").textContent = `間違えた問題だけ解き直す（${totalMissed}問）`;
+        document.getElementById("jump-wrong-fab").classList.remove("hidden");
+      } else {
+        retryBtn.classList.add("hidden");
+        document.getElementById("jump-wrong-fab").classList.add("hidden");
+      }
+
+      document.getElementById("result-summary-card").classList.remove("hidden");
+      document.getElementById("submit-section").classList.add("hidden");
+
+      // 全問題カードを採点状態・解説表示で再描画
+      renderQuestions();
+
+      // ページ最上部のスコアカードへスムーズスクロール
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 間違えた問題（＋未解答）だけを抽出して再挑戦するモード
+    function startRetryWrongMode() {
+      const missedIds = activeQuestions
+        .filter((q) => userAnswers[q.id] !== q.correctText)
+        .map((q) => q.id);
+
+      if (missedIds.length === 0) return;
+
+      const missedSource = QUIZ_DATA.filter((q) => missedIds.includes(q.id));
+      isSubmitted = false;
+      isRetryWrongMode = true;
+      userAnswers = {};
+      activeQuestions = buildQuestionSet(missedSource);
+
+      document.getElementById("mode-badge").textContent = `復習モード（残り${activeQuestions.length}問）`;
+      document.getElementById("mode-badge").className = "font-bold text-amber-700";
+      document.getElementById("result-summary-card").classList.add("hidden");
+      document.getElementById("submit-section").classList.remove("hidden");
+      document.getElementById("jump-wrong-fab").classList.add("hidden");
+
+      renderQuestions();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 全44問をリセットして最初からやり直す
+    function resetAllQuiz() {
+      initQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function confirmReset() {
+      openModal(
+        "解答のリセット",
+        "現在の解答状況をクリアして、全44問を最初からやり直しますか？（選択肢の順番も再シャッフルされます）",
+        () => resetAllQuiz()
+      );
+    }
+
+    // 問題順のシャッフル切り替え
+    function toggleShuffleQuestions() {
+      const applyShuffle = () => {
+        isQuestionShuffled = !isQuestionShuffled;
+        const btn = document.getElementById("shuffle-btn");
+        if (isQuestionShuffled) {
+          btn.textContent = "問題シャッフル: ON";
+          btn.className = "text-xs px-2.5 py-1 rounded-full bg-purple-600 text-white font-semibold shadow-2xs transition";
+        } else {
+          btn.textContent = "問題シャッフル: OFF";
+          btn.className = "text-xs px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition";
+        }
+        resetAllQuiz();
+      };
+
+      if (Object.keys(userAnswers).length > 0 && !isSubmitted) {
+        openModal(
+          "問題順の切り替え",
+          "問題順を切り替えると現在の解答がリセットされます。よろしいですか？",
+          applyShuffle
+        );
+      } else {
+        applyShuffle();
+      }
+    }
+
+    // 採点後、現在のスクロール位置より下にある「次の不正解・未解答カード」へジャンプ
+    function jumpToNextWrong() {
+      const wrongCards = Array.from(document.querySelectorAll('[data-wrong="true"]'));
+      if (wrongCards.length === 0) return;
+
+      const currentScroll = window.scrollY + 100;
+      const nextCard = wrongCards.find((card) => card.offsetTop > currentScroll) || wrongCards[0];
+      const yOffset = -70; // 固定ヘッダー分の余白
+      const y = nextCard.getBoundingClientRect().top + window.scrollY + yOffset;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+
+    // カスタムモーダル制御
+    function openModal(title, message, onConfirm) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-message").textContent = message;
+      modalCallback = onConfirm;
+      document.getElementById("custom-modal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("custom-modal").classList.add("hidden");
+      modalCallback = null;
+    }
+
+    document.getElementById("modal-confirm-btn").addEventListener("click", () => {
+      if (typeof modalCallback === "function") {
+        modalCallback();
+      }
+      closeModal();
+    });
+
+    // XSS対策用HTMLエスケープ
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // ページ読み込み時に起動
+    window.addEventListener("DOMContentLoaded", initQuiz);
+  </script>
+</body>
+</html>
